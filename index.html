@@ -1,0 +1,811 @@
+what about this
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CC Scrap Processing | Workflow</title>
+    <link rel="icon" href="https://i.ibb.co/W48rv8hd/icon.png" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #98cc4e;
+            --secondary: #fb0088;
+            --light: #FFFFFF;
+            --dark: #292929;
+            --bg: #F7F7F7;
+            --border: #e0e0e0;
+            --pink: #ffd6e7;
+            --header-green: #e8f5e9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .spreadsheet-container {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 1200px;
+            border: 1px solid rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 0.7rem 1.2rem;
+            border-radius: 6px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            position:relative;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-green {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-green:hover {
+            background: #7cb342;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .paste-container {
+            position: relative;
+            width: 100%;
+            margin-bottom: 1.5rem;
+        }
+
+        .paste-area {
+            width: 100%;
+            height: 200px;
+            max-height: 300px;
+            padding: 1rem;
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            font-family: monospace;
+            overflow-y: auto;
+            resize: vertical;
+            white-space: pre-wrap;
+        }
+
+        .paste-area:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .paste-icon {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            background: var(--primary);
+            color: white;
+            padding: 5px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .paste-icon:hover {
+            background: var(--secondary);
+        }
+
+        .output-container {
+            position: relative;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stats-container {
+            background-color: #ffd6e7;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem auto;
+            max-width: 500px;
+            width: 100%;
+            display: none;
+            font-size: 0.9rem;
+        }
+
+        .stats-row {
+            display: flex;
+            margin-bottom: 0.5rem;
+            align-items: baseline;
+        }
+
+        .stats-label {
+            flex: 1;
+        }
+
+        .stats-value {
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            color: #888;
+            font-size: 0.9rem;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .progress-container {
+            margin-top: 15px;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 14px;
+            color: var(--dark);
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 1rem;
+            table-layout: fixed;
+            font-size: 0.85rem;
+        }
+
+        th, td {
+            border: 1px solid var(--border);
+            padding: 0.5rem;
+            text-align: left;
+            min-width: 100px;
+            word-wrap: break-word;
+        }
+
+        th {
+            background-color: var(--header-green);
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            background-color: white;
+            min-height: 1.5em;
+        }
+
+        @media (max-width: 768px) {
+            .toolbar {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+        
+        .copy-tick {
+            position:absolute;
+            right: 0px;
+            top: 0px;
+            background-color: rgba(0,0,0,0.5);
+            border-radius: 100%;
+            padding: 4px;
+            color: white;
+            display: none;
+        }
+        
+        /* Switch styles */
+        .switch-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .switch-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Animation for processing */
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        .processing {
+            animation: pulse 1.5s infinite;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .switches-container {
+            display: flex;
+            gap: 1rem;
+            margin-left: auto;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-table"></i> CC Scrap Processing</h1>
+        <p>Process and clean Excel data from CC scrap reports</p>
+    </div>
+
+    <div class="spreadsheet-container">
+        <div class="toolbar">
+            <button class="btn btn-primary" id="processBtn">
+                <i class="fas fa-cogs"></i> Process
+            </button>
+            <button class="btn btn-danger" id="clearBtn">
+                <i class="fas fa-trash-alt"></i> Clear
+            </button>
+            <button class="btn btn-green" id="addSpaceBtn">
+                <i class="fas fa-space"></i> Space
+            </button>
+            <button class="btn btn-green" id="addLineBreakBtn">
+                <i class="fas fa-arrow-down"></i> Enter
+            </button>
+            <div class="switches-container">
+                <div class="switch-container">
+                    <span class="switch-label">Useful Only</span>
+                    <label class="switch">
+                        <input type="checkbox" id="filterToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="switch-container">
+                    <span class="switch-label">Priority</span>
+                    <label class="switch">
+                        <input type="checkbox" id="priorityToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="paste-container">
+            <textarea class="paste-area" id="inputData" placeholder="Paste your Excel data here..."></textarea>
+            <div class="paste-icon" id="pasteBtn">
+                <i class="fas fa-paste"></i> Paste
+            </div>
+        </div>
+
+        <div id="progressContainer" class="progress-container">
+            <div class="progress-bar">
+                <div class="progress" id="progressBar"></div>
+            </div>
+            <div class="progress-text" id="progressText">Processing: 0%</div>
+        </div>
+
+        <div class="stats-container" id="statsContainer">
+            <div class="stats-row">
+                <span class="stats-label">Total Records Processed:</span>
+                <span class="stats-value" id="totalRecords">0</span>
+            </div>
+            <div class="stats-row">
+                <span class="stats-label">Records After Filtering:</span>
+                <span class="stats-value" id="filteredRecords">0</span>
+            </div>
+        </div>
+
+        <div class="output-container">
+            <div class="output-header">
+                <h3>Processed Data</h3>
+                <button class="btn btn-primary" id="copyBtn">
+                    <i class="fas fa-copy"></i> Copy Data
+                    <span class="copy-tick"><i class="fas fa-check"></i></span>
+                </button>
+            </div>
+            <div id="tableContainer">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>CLI</th>
+                            <th>Is Gift</th>
+                            <th>Package</th>
+                            <th>Operator</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+                        <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+                        <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        <i class="fas fa-check"></i> Text pasted!
+    </div>
+
+    <footer>
+        © Workflow 2025-26 | Data is processed in your browser only (not saved to server)
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const inputData = document.getElementById('inputData');
+            const processBtn = document.getElementById('processBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const pasteBtn = document.getElementById('pasteBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const addSpaceBtn = document.getElementById('addSpaceBtn');
+            const addLineBreakBtn = document.getElementById('addLineBreakBtn');
+            const filterToggle = document.getElementById('filterToggle');
+            const priorityToggle = document.getElementById('priorityToggle');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const statsContainer = document.getElementById('statsContainer');
+            const totalRecords = document.getElementById('totalRecords');
+            const filteredRecords = document.getElementById('filteredRecords');
+            const dataTable = document.getElementById('dataTable');
+            const notification = document.getElementById('notification');
+            
+            // Package priority order (high to low)
+            const packagePriority = [
+                "[95006403]MY4",
+                "[95005522]My3",
+                "[95005362]MY5",
+                "[95006482]Monthly Pro Max Basic",
+                "[95004548]Monthly Pro Max Plus",
+                "[95004023]Monthly Digital Max Plus",
+                "[95003646]Monthly Pro Plus",
+                "[95006483]Monthly Digital Max Basic",
+                "[95005342]Monthly Supreme Plus",
+                "[91023604]Supreme Offer",
+                "[91020067]Monthly Premium 40GB",
+                "[91000182]Zong Super Card",
+                "[95004643]Prepaid MBB Monthly Flat 200GB",
+                "[91026118]Prepaid MBB Monthly 80GB +80GB (4am-4pm)",
+                "[91026124]Prepaid MBB Monthly 65GB"
+            ];
+            
+            // Event Listeners
+            pasteBtn.addEventListener('click', handlePaste);
+            processBtn.addEventListener('click', processData);
+            clearBtn.addEventListener('click', clearAll);
+            copyBtn.addEventListener('click', copyOutput);
+            addSpaceBtn.addEventListener('click', () => insertText(' ', inputData));
+            addLineBreakBtn.addEventListener('click', () => insertText('\n', inputData));
+            inputData.addEventListener('focus', function() {
+                this.currentActiveTextarea = inputData;
+            });
+            
+            // Functions
+            function showNotification(message) {
+                notification.innerHTML = `<i class="fas fa-check"></i> ${message}`;
+                notification.style.display = 'block';
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 2000);
+            }
+            
+            function insertText(text, textarea) {
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+                
+                // Insert the text
+                textarea.value = textarea.value.substring(0, start) + text + textarea.value.substring(end);
+                
+                // Move cursor to after the inserted text
+                textarea.selectionStart = textarea.selectionEnd = start + text.length;
+                textarea.focus();
+            }
+            
+            function handlePaste() {
+                navigator.clipboard.readText()
+                    .then(text => {
+                        insertText(text, inputData);
+                        showNotification('Text pasted!');
+                    })
+                    .catch(err => {
+                        console.error('Failed to read clipboard contents: ', err);
+                        inputData.focus();
+                        showNotification('Please use Ctrl+V to paste');
+                    });
+            }
+            
+            function clearAll() {
+                if (confirm('Are you sure you want to clear all data?')) {
+                    inputData.value = '';
+                    dataTable.querySelector('tbody').innerHTML = '';
+                    statsContainer.style.display = 'none';
+                    progressContainer.style.display = 'none';
+                    totalRecords.textContent = '0';
+                    filteredRecords.textContent = '0';
+                    
+                    // Add empty rows
+                    const tbody = dataTable.querySelector('tbody');
+                    for (let i = 0; i < 3; i++) {
+                        const row = document.createElement('tr');
+                        for (let j = 0; j < 6; j++) {
+                            const td = document.createElement('td');
+                            td.innerHTML = '&nbsp;';
+                            row.appendChild(td);
+                        }
+                        tbody.appendChild(row);
+                    }
+                }
+            }
+            
+            function copyOutput() {
+                // Get all rows including header
+                const rows = Array.from(dataTable.querySelectorAll('tr'));
+                let text = '';
+                
+                rows.forEach(row => {
+                    const cells = Array.from(row.querySelectorAll('th, td')).map(cell => cell.textContent.trim());
+                    text += cells.join('\t') + '\n';
+                });
+
+                if (!text.trim()) {
+                    showNotification('No data to copy');
+                    return;
+                }
+
+                navigator.clipboard.writeText(text).then(() => {
+                    const tick = copyBtn.querySelector('.copy-tick');
+                    tick.style.display = 'inline-block';
+                    setTimeout(() => {
+                        tick.style.display = 'none';
+                    }, 2000);
+                    showNotification('Data copied to clipboard!');
+                }).catch(err => {
+                    console.error('Failed to copy:', err);
+                    showNotification('Failed to copy data');
+                });
+            }
+            
+            function processData() {
+                const rawData = inputData.value.trim();
+                if (!rawData) {
+                    showNotification('Please paste some data first');
+                    return;
+                }
+                
+                // Show progress bar
+                progressContainer.style.display = 'block';
+                processBtn.disabled = true;
+                processBtn.classList.add('processing');
+                
+                // Process in chunks to prevent UI freezing
+                setTimeout(() => {
+                    const lines = rawData.split('\n');
+                    const results = [];
+                    let filteredResults = [];
+                    let totalLines = lines.length;
+                    let processedLines = 0;
+                    
+                    // Patterns to exclude
+                    const excludePatterns = [
+                        /^Mobile Number\s*$/i,
+                        /^Create Operator ID\s*$/i,
+                        /^History Query\s*$/i,
+                        /^State\s*$/i,
+                        /^\[2\]Successful\s*$/i,
+                        /^Month\s*$/i,
+                        /^Query\s*$/i,
+                        /^Upselling Pending His Info\s*$/i,
+                        /^Export\s*$/i,
+                        /^No Record\s*$/i,
+                        /^Need Load Record\s*$/i,
+                        /^Previous\s*$/i,
+                        /^Next\s*$/i,
+                        /^Stat\s*$/i,
+                        /^\s*$/
+                    ];
+                    
+                    // Process each line
+                    for (let i = 0; i < lines.length; i++) {
+                        const line = lines[i].trim();
+                        
+                        // Skip excluded patterns
+                        if (excludePatterns.some(pattern => pattern.test(line))) {
+                            processedLines++;
+                            updateProgress(processedLines, totalLines);
+                            continue;
+                        }
+                        
+                        // Skip header lines (assuming they contain column names)
+                        if (line.includes('Mobile Number') && line.includes('Is Gift') && line.includes('Offer Name')) {
+                            processedLines++;
+                            updateProgress(processedLines, totalLines);
+                            continue;
+                        }
+                        
+                        // Process data lines
+                        if (line) {
+                            const columns = line.split('\t');
+                            if (columns.length >= 14) { // Ensure we have enough columns
+                                const mobile = columns[0].trim();
+                                const isGift = columns[1].trim();
+                                const offerName = columns[4].trim(); // Keep package IDs
+                                const createOperator = columns[10].trim();
+                                const status = columns[12].trim();
+                                const statusDate = columns[13].trim();
+                                
+                                // Split date and time (remove time portion)
+                                const dateOnly = statusDate.split(' ')[0];
+                                
+                                // Create result object
+                                const result = {
+                                    date: dateOnly,
+                                    mobile,
+                                    isGift,
+                                    offerName,
+                                    createOperator,
+                                    status,
+                                    raw: [mobile, isGift, offerName, createOperator, status, dateOnly]
+                                };
+                                
+                                results.push(result);
+                                
+                                // Check if this is a useful package if filter is on
+                                if (!filterToggle.checked || isUsefulPackage(offerName)) {
+                                    filteredResults.push(result);
+                                }
+                            }
+                        }
+                        
+                        processedLines++;
+                        updateProgress(processedLines, totalLines);
+                    }
+                    
+                    // Sort by date first
+                    results.sort((a, b) => new Date(a.date.split('-').reverse().join('-')) - new Date(b.date.split('-').reverse().join('-')));
+                    filteredResults.sort((a, b) => new Date(a.date.split('-').reverse().join('-')) - new Date(b.date.split('-').reverse().join('-')));
+                    
+                    // Apply priority sorting if enabled
+                    if (priorityToggle.checked) {
+                        // Group by date first
+                        const groupedResults = groupByDate(filterToggle.checked ? filteredResults : results);
+                        
+                        // Sort each date group by package priority
+                        const prioritySortedResults = [];
+                        for (const [date, entries] of Object.entries(groupedResults)) {
+                            const sortedEntries = entries.sort((a, b) => {
+                                const aIndex = packagePriority.findIndex(pkg => a.offerName.includes(pkg));
+                                const bIndex = packagePriority.findIndex(pkg => b.offerName.includes(pkg));
+                                
+                                // Put non-priority packages at the end
+                                if (aIndex === -1) return 1;
+                                if (bIndex === -1) return -1;
+                                
+                                return aIndex - bIndex;
+                            });
+                            prioritySortedResults.push(...sortedEntries);
+                        }
+                        
+                        // Render table with priority sorting
+                        renderTable(prioritySortedResults);
+                    } else {
+                        // Render table without priority sorting
+                        renderTable(filterToggle.checked ? filteredResults : results);
+                    }
+                    
+                    // Update stats
+                    totalRecords.textContent = results.length;
+                    filteredRecords.textContent = filteredResults.length;
+                    statsContainer.style.display = 'block';
+                    
+                    // Hide progress bar
+                    processBtn.disabled = false;
+                    processBtn.classList.remove('processing');
+                }, 100);
+            }
+            
+            function updateProgress(current, total) {
+                const percent = Math.round((current / total) * 100);
+                progressBar.style.width = `${percent}%`;
+                progressText.textContent = `Processing: ${percent}%`;
+            }
+            
+            function isUsefulPackage(offerName) {
+                return packagePriority.some(pkg => 
+                    offerName.toLowerCase().includes(pkg.toLowerCase())
+                );
+            }
+            
+            function groupByDate(entries) {
+                return entries.reduce((groups, entry) => {
+                    if (!groups[entry.date]) {
+                        groups[entry.date] = [];
+                    }
+                    groups[entry.date].push(entry);
+                    return groups;
+                }, {});
+            }
+            
+            function renderTable(data) {
+                const tbody = dataTable.querySelector('tbody');
+                tbody.innerHTML = '';
+                
+                if (data.length === 0) {
+                    // Add empty rows if no data
+                    for (let i = 0; i < 3; i++) {
+                        const row = document.createElement('tr');
+                        for (let j = 0; j < 6; j++) {
+                            const td = document.createElement('td');
+                            td.innerHTML = '&nbsp;';
+                            row.appendChild(td);
+                        }
+                        tbody.appendChild(row);
+                    }
+                    return;
+                }
+                
+                // Add data rows
+                data.forEach(item => {
+                    const row = document.createElement('tr');
+                    
+                    item.raw.forEach(cellValue => {
+                        const td = document.createElement('td');
+                        td.textContent = cellValue;
+                        row.appendChild(td);
+                    });
+                    
+                    tbody.appendChild(row);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
